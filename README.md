@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 # 📱 Impacto de las Redes Sociales en el Bienestar y Rendimiento Estudiantil
 
