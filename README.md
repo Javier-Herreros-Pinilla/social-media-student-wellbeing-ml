@@ -59,7 +59,9 @@
     ├── Entrega_Final_Proyecto_KDD_Completo.ipynb
     ├── Presentacion_Final_Mineria_de_Datos.pptx
     ├── Figura_3_Resultados_Modelado.png
-    └── Figura_4_Clustering_Contrafactuales.png
+    ├── Figura_4_Clustering_Contrafactuales.png
+    ├── Figura_5_Explicabilidad_Sin_Top2.png
+    └── Figura_Clustering_Codo_3D.png
 ```
 
 ---
@@ -72,11 +74,12 @@ El proyecto aplica el ciclo **KDD** completo sobre **$N = 4.500$ perfiles estudi
 | :---: | :--- | :--- |
 | **M0–M1** | **Ingesta y Contexto Open Data** | Auditoría SHA-1 (`4.500 × 16`), eliminación de `Student_ID`, normalización de categorías y `LEFT JOIN` descriptivos (INE, SIIU, ESTUDES) excluidos de `X`. |
 | **M2** | **Calidad y EDA** | Regla `Uso + Sueño <= 24h` al 100% (máx. 19,5 h); IQR + LOF (`88/4.369` atípicos retenidos); `Figura_1_EDA_H1.png`. |
-| **M3–M4** | **Ingeniería $H_1$ y Tarjeta de Datos** | 29 predictores (`Weekly_Total_Hours`, `Weekend_Binge_Ratio`, `DSDI`, `CWU`, `PSS_Clinical_Ord` + 14 OHE), split estratificado 70/30, **14 PCs = 85,18% varianza**, `tarjeta_datos_consolidada_H2.csv`. |
-| **Línea 1** | **Clasificación `Overall_Impact` (Test 30%)** | **Random Forest:** `F1-Macro = 0,9028` (`Acc = 95,56%`, `F1 Negative = 0,8866`) · **HistGradientBoosting:** `0,8897` · **CART:** `0,8858` · **Gaussian NB:** `0,8351` · **k-NN:** `0,7163`. |
-| **Línea 2** | **Regresión GPA y Ablación** | **Ridge:** `Test R² = 0,5414` (`RMSE = 0,2646`) · **Random Forest:** `0,5037 → 0,5097` con $H_1$ · **k-NN:** `0,4077 → 0,4436` con $H_1$. |
-| **Línea 3** | **Clustering Fenotípico** | **k-Means (`Silueta = 0,2023`)** y **GMM (`0,2092`)**: **C0 crítico** (`23,19% Negative`, 9,67 h uso, 4,84 h sueño) vs. **C1 equilibrado** (`0,09%`) y **C2 nocturno protegido** (`0,00%` con >7,2 h sueño). |
-| **Línea 4** | **Contrafactuales Prescriptivos** | **61,7% de transición exitosa (29/47)** de perfiles *Negative* en Test hacia *Neutral* (`-2,8 h` uso diario y `+0,8 h` sueño de media). |
+| **M3–M4** | **Ingeniería $H_1$, PCA y Sin Top-2** | 29 predictores (`Weekly_Total_Hours`, `Weekend_Binge_Ratio`, `DSDI`, `CWU`, `PSS_Clinical_Ord` + 14 OHE), split 70/30, **14 PCs = 85,18% varianza** y análisis **sin Top-2 (`PSS`+`MHI`):** CV `0,7936`, Test `0,8001` (`Figura_5_Explicabilidad_Sin_Top2.png`). |
+| **Imputación** | **Comparativa 4 opciones (10-fold CV)** | Evaluados `{Sin imputar, dropna, KNNImputer, IterativeImputer}`: gana **`KNNImputer(k=5)`** (0% pérdida de filas, compatibilidad total, `RF CV F1 = 0,8974`, `Ridge RMSE = 0,2679`). |
+| **Línea 1** | **Clasificación + Optuna (Test 30%)** | **RF (Optuna):** `CV F1 = 0,9068` (`Test Acc = 96,07%`) · **RF (base):** `Test F1 = 0,9071` (`F1 Negative = 0,8889`) · **HGB (Optuna):** `CV F1 = 0,9003` · **CART:** `0,8864` · **NB:** `0,8318` · **k-NN:** `0,7182`. |
+| **Línea 2** | **Regresión GPA, Ablación y Optuna** | **Ridge Optuna ($\alpha=48,83$):** `Test R² = 0,5420` (`RMSE = 0,2645`) · **RF (Optuna):** `0,5078 → 0,5302` · **k-NN:** `0,4084 → 0,4421` con $H_1$. |
+| **Línea 3** | **Codo/Silueta ($k=2..8$) y Clustering 3D** | Codo geométrico óptimo en **`k=4`** (`WCSS=12.755`, `Silueta=0,2023`, `GMM=0,2092`, `Figura_Clustering_Codo_3D.png`): **C0 crítico** (`23,19% Neg.`) vs. **C1** (`0,09%`) y **C2** (`0,00%`). |
+| **Línea 4** | **Contrafactuales (Matriz 2×2)** | **59,2% de transición exitosa (29/49)** de perfiles *Negative* a *Neutral* (`-2,60 h` uso en el 89,7%, `+0,48 h` sueño en el 62,1%; `Figura_4_Clustering_Contrafactuales.png`). |
 
 ---
 

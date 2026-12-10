@@ -26,8 +26,9 @@ Para garantizar trazabilidad académica entre las distintas entregas del Campus 
 4. **`03_Entrega_Final/` (Cierre 16-12-2026):**
    - `Entrega_Final_Memoria_Completa_KDD.pdf`: memoria integral final que unifica Hito 1 + Hito 2 + resultados de las 4 líneas finales + conclusiones + enlaces directos (GitHub, Google Colab, Kaggle).
    - `Entrega_Final_Proyecto_KDD_Completo.ipynb`: notebook completo listo para **Google Colab (1 clic)** y ejecución local.
-   - `Presentacion_Final_Mineria_de_Datos.pptx`: presentación de 12 diapositivas.
-   - `Figura_3_Resultados_Modelado.png` y `Figura_4_Clustering_Contrafactuales.png`.
+   - `Presentacion_Final_Mineria_de_Datos.pptx`: presentación ejecutiva de 12 diapositivas (~10 min; ~2 min por integrante, con partes en inglés para Moataz y Yeni).
+   - `Figura_3_Resultados_Modelado.png`, `Figura_4_Clustering_Contrafactuales.png` (matriz 2×2), `Figura_5_Explicabilidad_Sin_Top2.png` y `Figura_Clustering_Codo_3D.png`.
+   - *(Local privado, excluido en `.gitignore`)*: `Guia_presentación.docx` (guión de defensa en ES / EN / Darija / Turco).
 
 ---
 
@@ -44,12 +45,14 @@ Para garantizar trazabilidad académica entre las distintas entregas del Campus 
 4. **Yeni (Módulo 4):** calculó rankings por Random Forest e Información Mutua, ajustó PCA (**14 componentes = 85,18% de varianza**), ejecutó validación cruzada estratificada (`F1-Macro: 0,8893 ± 0,0403`), generó `Figura_2_PCA_Ranking.png` y exportó `tarjeta_datos_consolidada_H2.csv` (`4.500 × 32`).
 5. **Javier Herreros (Módulo 5 y Coordinación):** integró las secciones en un informe único, corrigió el fallback de `statsmodels` en EDA, encapsuló la imputación por mediana dentro de `Pipeline` por *fold* en validación cruzada (`X_train_raw`), verificó la tarjeta de datos exportada y unificó el código disperso de carpetas personales en `src/`, `data/` y `tests/`.
 
-### Fase 3 — Entrega Final: Estudio Completo, Colab y Presentación (Diciembre)
-- Se completó `Entrega_Final_Proyecto_KDD_Completo.ipynb` con celda de auto-clonado para Google Colab y ejecución íntegra de las **4 líneas de minería de datos**:
-  - **Línea 1 (Clasificación `Overall_Impact`):** `Random Forest (150)` obtiene `F1-Macro = 0,9028` y `Accuracy = 95,56%` en Test ciego (`n=1.350`), con `F1 = 0,8866` (`86%` recall) en la clase minoritaria `Negative`.
-  - **Línea 2 (Regresión GPA y Ablación):** `Ridge` logra el mejor ajuste global (`Test R² = 0,5414`, `RMSE = 0,2646`), mientras la ingeniería $H_1$ mejora a `k-NN` (`R²: 0,4077 → 0,4436`) y `Random Forest` (`0,5037 → 0,5097`).
-  - **Línea 3 (Clustering Fenotípico):** `k-Means` (`Silueta = 0,2023`) y `GMM` (`0,2092`) descubren 4 arquetipos diferenciados, destacando el riesgo concentrado en **C0** (`23,19% Negative`, 9,67 h/d uso, 4,84 h sueño) frente a **C1** (`0,09%`) y el efecto amortiguador del descanso en **C2** (`0,00%` con >7,2 h de sueño).
-  - **Línea 4 (Contrafactuales Prescriptivos):** **29 de 47** perfiles `Negative` en Test (**61,7%**) revierten a `Neutral` reduciendo de media `-2,8 h` de uso diario y ganando `+0,8 h` de sueño.
+### Fase 3 — Entrega Final: Estudio Completo, Optuna, Imputación y Presentación (Diciembre)
+- Se amplió `Entrega_Final_Proyecto_KDD_Completo.ipynb` (listo para Google Colab en 1 clic con autoinstalación de `optuna`) cubriendo:
+  - **Explicabilidad sin Top-2 (`Figura_5_Explicabilidad_Sin_Top2.png`):** `Perceived_Stress_Score` + `Mental_Health_Index` concentran el 45,44% RF Gini (73,66% en Permutación F1-Macro); al excluirlas se confirma que el resto de 27 variables no es homogéneo (`Gini=0,655`, `CV=1,41`), reteniendo `Test F1-Macro = 0,8001` liderado por `Weekly_Total_Hours` (19,84%), `Daily_Usage_Hours` (17,72%) y `DSDI` (9,83%).
+  - **Comparativa de 4 Imputaciones:** frente a dejar `NaN` (incompatible con k-NN/NB/Ridge), `dropna` (pierde 1,02% de filas) e `IterativeImputer` (`CV F1 RF=0,8956`), se adopta **`KNNImputer(k=5)` estandarizado** (`0%` pérdida, `RF CV F1=0,8974`, `Ridge RMSE=0,2679`).
+  - **Línea 1 + Optuna:** `Random Forest (Optuna)` lidera la validación cruzada (`CV F1-Macro = 0,9068`, `Test Accuracy = 96,07%`) y `Random Forest (base)` alcanza `Test F1-Macro = 0,9071` (`F1 Negative = 0,8889`).
+  - **Línea 2 + Optuna:** `Ridge Optuna` ($\alpha=48,83$, `R² = 0,5420`), `RF Optuna` (`0,5078 → 0,5302`) y ganancia de `k-NN` con $H_1$ (`0,4084 → 0,4421`).
+  - **Línea 3 (Codo + 3D, `Figura_Clustering_Codo_3D.png`):** barrido $k \in \{2..8\}$ con codo geométrico en `k = 4` (`WCSS=12.755,01`, `Silueta=0,2023`, `GMM=0,2092`) y proyección 3D de arquetipos (**C0 crítico**: 23,19% Neg vs **C1**: 0,09% y **C2**: 0,00%).
+  - **Línea 4 (Contrafactuales 2×2, `Figura_4_Clustering_Contrafactuales.png`):** **29 de 49** perfiles `Negative` en Test (**59,2%**) revierten a `Neutral` (`-2,60 h` uso diario en el 89,7% y `+0,48 h` sueño en el 62,1%) frente a 20 remanentes (`40,8%`).
 
 ---
 
