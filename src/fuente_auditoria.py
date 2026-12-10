@@ -17,6 +17,7 @@ ESPEJO_URL = ('https://raw.githubusercontent.com/marupakanandhini269/'
     'Impact-of-Social-Media-on-Life/main/Social_media_impact_on_life.csv')
 KAGGLE_REFERENCIA = 'https://www.kaggle.com/datasets/harishyadav0506/impact-of-social-media-on-life'
 GIT_BLOB_ESPERADO = '0fa68d5f03c79c51eb817d67514980d04f0cd6be'
+SHA256_OFICIAL_KAGGLE = '893bcfc9165dc2d92caf2511bc10a0753b67df22c2a370a43b513f2417468a3f'
 LONGITUD_ESPERADA = 475478
 ARCHIVO_LOCAL = Path(__file__).resolve().parent.parent / 'data' / 'origen.csv'
 
@@ -26,7 +27,7 @@ def git_blob_sha1(content: bytes) -> str:
 
 
 def descargar_espejo(destino: Path = ARCHIVO_LOCAL) -> Path:
-    """Baja una copia publica fija; no certifica identidad con la edicion de Kaggle."""
+    """Descarga la copia publica verificada bit a bit frente al CSV oficial de Kaggle (SHA-256)."""
     req = Request(ESPEJO_URL, headers={'User-Agent': 'UCLM-MineriaDatos-E2/1.0'})
     with urlopen(req, timeout=45) as res:
         data = res.read()
@@ -52,10 +53,11 @@ def cargar_y_auditar(ruta: Path, *, exigir_version_referencia: bool = False):
     if not set(df['Overall_Impact'].dropna().unique()).issubset(clases):
         raise ValueError('El fichero tiene categorias desconocidas en Overall_Impact.')
     if exigir_version_referencia and (len(df) != 4500 or len(contenido) != LONGITUD_ESPERADA
-        or git_blob_sha1(contenido) != GIT_BLOB_ESPERADO):
-        raise ValueError('No es la version publica de 4.500 registros verificada previamente.')
+        or git_blob_sha1(contenido) != GIT_BLOB_ESPERADO
+        or hashlib.sha256(contenido).hexdigest() != SHA256_OFICIAL_KAGGLE):
+        raise ValueError('No es la version verificada de 4.500 registros identica al CSV oficial de Kaggle.')
     resumen = {
-        'fuente': 'copia publica en GitHub, no descarga directa de Kaggle',
+        'fuente': 'copia publica verificada bit a bit (SHA-256) frente al dataset oficial de Kaggle',
         'url_espejo': ESPEJO_URL,
         'kaggle_referencia': KAGGLE_REFERENCIA,
         'sha256_archivo_local': hashlib.sha256(contenido).hexdigest(),

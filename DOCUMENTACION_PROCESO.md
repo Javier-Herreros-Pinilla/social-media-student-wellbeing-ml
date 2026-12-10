@@ -3,7 +3,7 @@
 **Proyecto:** Impacto de las Redes Sociales en el Bienestar Psicológico y Rendimiento Estudiantil  
 **Asignatura:** Minería de Datos · Grado en Ingeniería Informática (UCLM)  
 **Equipo:** Abdelmouiz Kobry · Ernesto Morales · Pablo Florín · Yeni · Javier Herreros  
-**Dataset Base:** *Impact of Social Media on Life* — [Enlace Kaggle](https://www.kaggle.com/datasets/harishyadav0506/impact-of-social-media-on-life) (`Enlace Base de datos.txt`)
+**Dataset Base:** *Impact of Social Media on Life* (`data/origen.csv`, `4.500 × 16`, verificada bit a bit frente al CSV oficial de Kaggle mediante SHA-256 `893bcfc9165dc2d92caf2511bc10a0753b67df22c2a370a43b513f2417468a3f`) — [Enlace Kaggle](https://www.kaggle.com/datasets/harishyadav0506/impact-of-social-media-on-life) (`Enlace Base de datos.txt`)
 
 ---
 
@@ -38,7 +38,7 @@ Para garantizar trazabilidad académica entre las distintas entregas del Campus 
 - En la revisión final se corrigieron inconsistencias de la versión inicial (peso real de ~475 KB frente a 79 KB, detección real de 131 registros con nulos frente a "0 nulos", y corrección de la fila 16 del diccionario de datos para `Overall_Impact`).
 
 ### Fase 2 — Entregable 2: Selección, Preproceso, EDA y Tarjeta de Datos (Noviembre)
-1. **Abdelmouiz Kobry (Módulo 1):** sustituyó un generador sintético inicial por la verificación estricta de una copia pública trazable mediante longitud (`475.478` bytes) y Git Blob SHA-1 (`0fa68d5f03c79c51eb817d67514980d04f0cd6be`), eliminó `Student_ID`, normalizó categorías (`Undergraduate→Undergrad`, `Postgraduate→Postgrad`, `X (Twitter)→X`, `Frequently→Often`) e implementó tres `LEFT JOIN` descriptivos (INE 2025, SIIU 2024/25, ESTUDES 2025) excluidos de los predictores `X`.
+1. **Abdelmouiz Kobry (Módulo 1):** sustituyó un generador sintético inicial por la verificación estricta de la copia pública mediante longitud (`475.478` bytes) y Git Blob SHA-1 (`0fa68d5f03c79c51eb817d67514980d04f0cd6be`) —verificada posteriormente bit a bit mediante SHA-256 frente a la descarga oficial de Kaggle (`893bcfc9165dc2d92caf2511bc10a0753b67df22c2a370a43b513f2417468a3f`)—, eliminó `Student_ID`, normalizó categorías (`Undergraduate→Undergrad`, `Postgraduate→Postgrad`, `X (Twitter)→X`, `Frequently→Often`) e implementó tres `LEFT JOIN` descriptivos (INE 2025, SIIU 2024/25, ESTUDES 2025) excluidos de los predictores `X`.
 2. **Ernesto Morales (Módulo 2):** auditó completitud (85 nulos en GPA, 46 en PSS, 0 duplicados), validó la regla física `Uso + Sueño <= 24h` (máximo 19,5 h), ejecutó detección híbrida IQR + LOF (`k=20`, contaminación 2%, marcando 88 de 4.369 registros completos como casos clínicos extremos retenidos) y generó `Figura_1_EDA_H1.png`.
 3. **Pablo Florín (Módulo 3):** construyó `Weekly_Total_Hours`, `Weekend_Binge_Ratio`, `DSDI` y `CWU`; retiró `Relative_Usage_Delta` y `GPA_Cohort_Delta` para no mezclar medias agregadas nacionales con predictores individuales; discretizó PSS según umbrales clínicos de Cohen (1983); aplicó One-Hot Encoding (14 columnas) generando **29 predictores**, realizó el split estratificado 70/30 (`3.150 Train / 1.350 Test`) antes de imputar/escalar y conservó `X_train_raw` / `X_test_raw` para evitar fugas en validación cruzada.
 4. **Yeni (Módulo 4):** calculó rankings por Random Forest e Información Mutua, ajustó PCA (**14 componentes = 85,18% de varianza**), ejecutó validación cruzada estratificada (`F1-Macro: 0,8893 ± 0,0403`), generó `Figura_2_PCA_Ranking.png` y exportó `tarjeta_datos_consolidada_H2.csv` (`4.500 × 32`).
