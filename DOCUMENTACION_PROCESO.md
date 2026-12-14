@@ -24,10 +24,10 @@ Para garantizar trazabilidad académica entre las distintas entregas del Campus 
    - `Entrega_2_Pipeline_KDD_EDA_Preproceso.ipynb`: notebook modular (Módulos 0–5 preliminares) ejecutable directamente desde su carpeta.
    - `tarjeta_datos_consolidada_H2.csv`, `Figura_1_EDA_H1.png` y `Figura_2_PCA_Ranking.png`.
 4. **`03_Entrega_Final/` (Cierre 16-12-2026):**
-   - `Entrega_Final_Memoria_Completa_KDD.pdf`: memoria integral final que unifica Hito 1 + Hito 2 + resultados de las 4 líneas finales + conclusiones + enlaces directos (GitHub, Google Colab, Kaggle).
-   - `Entrega_Final_Proyecto_KDD_Completo.ipynb`: notebook completo listo para **Google Colab (1 clic)** y ejecución local.
+   - `Entrega_Final_Memoria_Completa_KDD.pdf`: memoria integral final (7 páginas) que unifica Hito 1 + Hito 2 + resultados de las 4 líneas finales + veredicto `H1/H1a–H1c` + referencias bibliográficas + enlaces directos (GitHub, Google Colab, Kaggle).
+   - `Entrega_Final_Proyecto_KDD_Completo.ipynb`: notebook completo listo para **Google Colab (1 clic)** y ejecución local (rutas relativas en salida).
    - `Presentacion_Final_Mineria_de_Datos.pptx`: presentación ejecutiva de 12 diapositivas (~10 min; ~2 min por integrante, con partes en inglés para Moataz y Yeni).
-   - `Figura_3_Resultados_Modelado.png`, `Figura_4_Clustering_Contrafactuales.png` (matriz 2×2), `Figura_5_Explicabilidad_Sin_Top2.png` y `Figura_Clustering_Codo_3D.png`.
+   - `Figura_3_Resultados_Modelado.png`, `Figura_4_Clustering_Contrafactuales.png` (matriz 2×2), `Figura_5_Explicabilidad_Sin_Top2.png` y `Figura_Clustering_Codo_3D.png` (3 perspectivas 3D de alto contraste).
    - *(Local privado, excluido en `.gitignore`)*: `Guia_presentación.docx` (guión de defensa en ES / EN / Darija / Turco).
 
 ---
@@ -47,12 +47,12 @@ Para garantizar trazabilidad académica entre las distintas entregas del Campus 
 
 ### Fase 3 — Entrega Final: Estudio Completo, Optuna, Imputación y Presentación (Diciembre)
 - Se amplió `Entrega_Final_Proyecto_KDD_Completo.ipynb` (listo para Google Colab en 1 clic con autoinstalación de `optuna`) cubriendo:
-  - **Explicabilidad sin Top-2 (`Figura_5_Explicabilidad_Sin_Top2.png`):** `Perceived_Stress_Score` + `Mental_Health_Index` concentran el 45,44% RF Gini (73,66% en Permutación F1-Macro); al excluirlas se confirma que el resto de 27 variables no es homogéneo (`Gini=0,655`, `CV=1,41`), reteniendo `Test F1-Macro = 0,8001` liderado por `Weekly_Total_Hours` (19,84%), `Daily_Usage_Hours` (17,72%) y `DSDI` (9,83%).
-  - **Comparativa de 4 Imputaciones:** frente a dejar `NaN` (incompatible con k-NN/NB/Ridge), `dropna` (pierde 1,02% de filas) e `IterativeImputer` (`CV F1 RF=0,8956`), se adopta **`KNNImputer(k=5)` estandarizado** (`0%` pérdida, `RF CV F1=0,8974`, `Ridge RMSE=0,2679`).
-  - **Línea 1 + Optuna:** `Random Forest (Optuna)` lidera la validación cruzada (`CV F1-Macro = 0,9068`, `Test Accuracy = 96,07%`) y `Random Forest (base)` alcanza `Test F1-Macro = 0,9071` (`F1 Negative = 0,8889`).
+  - **Explicabilidad sin Top-2 y proxy (`Figura_5_Explicabilidad_Sin_Top2.png`):** `Perceived_Stress_Score` + `Mental_Health_Index` concentran el 45,44% RF Gini (73,66% en Permutación F1-Macro), ascendiendo con su proxy `PSS_Clinical_Ord` al 50,01% Gini y 80,89% Permutación; al excluir las 3 variables psicométricas se confirma que las 26 variables conductuales restantes no son homogéneas (`Gini=0,668`, `CV=1,48`), reteniendo `Test F1-Macro = 0,7809` (`CV=0,7324`) liderado por `Daily_Usage_Hours` (20,36%), `Weekly_Total_Hours` (20,15%), `DSDI` (11,50%), `Sleep_Duration_Hours` (10,27%) y `CWU` (7,20%, validando el rol secundario de `H1c`).
+  - **Comparativa de 4 Imputaciones:** frente a dejar `NaN` (incompatibles k-NN/NB/Ridge; con soporte nativo `HGB CV=0,8974` y `RF CV=0,8934`), `dropna` (pierde 1,02% de filas) e `IterativeImputer` (`CV F1 RF=0,8956`), se adopta **`KNNImputer(k=5)` estandarizado** (`0%` pérdida, `RF CV F1=0,8974`, `Ridge RMSE=0,2679`).
+  - **Línea 1 + Optuna (selección por CV):** `Random Forest (Optuna)` resulta ganador estricto en validación cruzada sin mirar Test (`CV F1-Macro = 0,9068`, `CV Accuracy = 95,90%`, `Test F1-Macro = 0,8958`, `Test Accuracy = 96,07%`); `Random Forest (base)` obtiene `0,9071` puntual en Test con menor CV (`0,8974`).
   - **Línea 2 + Optuna:** `Ridge Optuna` ($\alpha=48,83$, `R² = 0,5420`), `RF Optuna` (`0,5078 → 0,5302`) y ganancia de `k-NN` con $H_1$ (`0,4084 → 0,4421`).
-  - **Línea 3 (Codo + 3D, `Figura_Clustering_Codo_3D.png`):** barrido $k \in \{2..8\}$ con codo geométrico en `k = 4` (`WCSS=12.755,01`, `Silueta=0,2023`, `GMM=0,2092`) y proyección 3D de arquetipos (**C0 crítico**: 23,19% Neg vs **C1**: 0,09% y **C2**: 0,00%).
-  - **Línea 4 (Contrafactuales 2×2, `Figura_4_Clustering_Contrafactuales.png`):** **29 de 49** perfiles `Negative` en Test (**59,2%**) revierten a `Neutral` (`-2,60 h` uso diario en el 89,7% y `+0,48 h` sueño en el 62,1%) frente a 20 remanentes (`40,8%`).
+  - **Línea 3 (Codo + 3D multiperspectiva, `Figura_Clustering_Codo_3D.png`):** barrido $k \in \{2..8\}$ con codo geométrico en `k = 4` (`WCSS=12.755,01`, `Silueta=0,2023`, `GMM=0,2092`) y 3 proyecciones 3D de alto contraste (**C0 crítico**: 23,19% Neg vs **C1**: 0,09% y **C2**: 0,00%).
+  - **Línea 4 (Contrafactuales 2×2, `Figura_4_Clustering_Contrafactuales.png`):** sobre el modelo ganador por CV (`RF Optuna`), **26 de 52** perfiles `Negative` en Test (**50,0%**) revierten a `Neutral` (`-2,85 h` uso diario en el 100%, `+0,19 h` sueño en el 19,2% y `7,7%` sin nocturno) frente a 26 remanentes (`50,0%`).
 
 ---
 
